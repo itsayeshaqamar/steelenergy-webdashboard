@@ -4,29 +4,6 @@ This document provides deep technical details regarding the FastAPI application 
 
 ---
 
-## 🛠️ System Architecture
-
-The application is structured into a lightweight backend served by **FastAPI** and a clean frontend using **Jinja2 templates** with customized styling.
-
-```mermaid
-graph TD
-    User([User Browser]) -->|GET /| HomeRoute[Home Page]
-    User -->|GET /dashboard| DashboardRoute[Dashboard Page]
-    User -->|GET /predict| PredictRoute[Prediction Page]
-    User -->|POST /predict| SubmitForm[Submit Inputs]
-    
-    subgraph FastAPI Backend
-        SubmitForm --> ParseForm[Form Parser & Validator]
-        ParseForm --> AlignDF[Create Pandas DataFrame]
-        AlignDF --> MLModel[Random Forest Pipeline]
-        MLModel --> PredictOutput[Predict usage_kWh]
-    end
-    
-    PredictOutput -->|Render result| PredictRoute
-```
-
----
-
 ## 🤖 Machine Learning Model & Pipeline
 
 ### Pipeline Composition
