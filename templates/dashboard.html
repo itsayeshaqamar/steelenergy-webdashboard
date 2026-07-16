@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steel Energy AI - Dashboard</title>
+    <meta name="description" content="Explore key exploratory data analysis charts for steel plant energy consumption, including hourly averages, load types, and correlation heatmaps.">
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131a2c;
+            --bg-card: rgba(22, 30, 49, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #6366f1;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --font-main: 'Inter', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #60a5fa, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-background-color: transparent;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        header {
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2.5rem;
+        }
+
+        .dashboard-grid .card-large {
+            grid-column: span 2;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-card:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            background: rgba(11, 15, 25, 0.5);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.5rem;
+        }
+
+        .chart-img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .chart-img:hover {
+            transform: scale(1.01);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 6rem;
+            border-top: 1px solid var(--border-color);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-grid .card-large {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav>
+        <a href="/" class="nav-logo" id="logo-link">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            SteelEnergy AI
+        </a>
+        <ul class="nav-links">
+            <li><a href="/" id="nav-home">Home</a></li>
+            <li><a href="/dashboard" class="active" id="nav-dashboard">Dashboard</a></li>
+            <li><a href="/predict" id="nav-predict">Predict</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container">
+        <header>
+            <h1>Steel Plant Energy Dashboard</h1>
+            <p class="subtitle">Exploratory Data Analysis (EDA) visualizations of the steel industry energy consumption factors.</p>
+        </header>
+
+        <!-- Charts Grid -->
+        <section class="dashboard-grid">
+            
+            <!-- Chart 1: Average Energy Consumption by Load Type -->
+            <article class="chart-card" id="chart-load-type">
+                <div class="chart-header">
+                    <h3 class="chart-title">Energy Consumption by Load Type</h3>
+                    <p class="chart-desc">Average Usage (kWh) distribution across Maximum, Medium, and Light load types.</p>
+                </div>
+                <div class="chart-container">
+                    <img src="/static/1.png" alt="Average Energy Consumption by Load Type" class="chart-img" id="img-load-type">
+                </div>
+            </article>
+
+            <!-- Chart 2: Average Energy Consumption by Hour -->
+            <article class="chart-card" id="chart-hourly">
+                <div class="chart-header">
+                    <h3 class="chart-title">Energy Consumption by Hour</h3>
+                    <p class="chart-desc">Average Usage (kWh) trends sorted by hour of the day (0-23) demonstrating load cycles.</p>
+                </div>
+                <div class="chart-container">
+                    <img src="/static/2.png" alt="Average Energy Consumption by Hour" class="chart-img" id="img-hourly">
+                </div>
+            </article>
+
+            <!-- Chart 3: Correlation Heatmap -->
+            <article class="chart-card card-large" id="chart-correlation">
+                <div class="chart-header">
+                    <h3 class="chart-title">Correlation Heatmap of Numerical Features</h3>
+                    <p class="chart-desc">Heatmap visualization indicating relationships between energy usage and current reactives/power factors.</p>
+                </div>
+                <div class="chart-container">
+                    <img src="/static/3.png" alt="Correlation Heatmap" class="chart-img" id="img-correlation">
+                </div>
+            </article>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Steel Energy Consumption Prediction. Built with FastAPI & Random Forest.</p>
+    </footer>
+
+</body>
+</html>
