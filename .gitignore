@@ -11,9 +11,6 @@ __pycache__/
 .vscode/
 .idea/
 
-# Large model files (GitHub limit is 100MB)
-model.joblib
-
 # Local environment files (if any)
 venv/
 .venv/
